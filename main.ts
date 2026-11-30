@@ -38,6 +38,10 @@ async function main() {
     throw new Error('entry.png has an invalid or missing IHDR chunk');
   }
 
+  if (image.readUInt32BE(29) !== crc32(image.subarray(12, 29))) {
+    throw new Error('entry.png has an invalid IHDR CRC');
+  }
+
   const width = image.readUInt32BE(16);
   const height = image.readUInt32BE(20);
   if (width > 1024 || height > 1024) {
@@ -64,7 +68,7 @@ async function main() {
     throw new Error('copied entry.png does not match the source file');
   }
 
-  console.log(`${outputPath} ${copiedImage.length} ${copiedHash}`);
+  console.log(`${outputPath} ${copiedImage.length} ${width}x${height} ${copiedHash}`);
 }
 
 main().catch((error) => {
